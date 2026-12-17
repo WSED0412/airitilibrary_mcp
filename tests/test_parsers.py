@@ -9,9 +9,9 @@ ITEM = """
 <div class="item"><div class="grid_data"><label>
 <input type="checkbox" class="Result_選擇" key="{key}" key1="P001"></label>
 <ul><li class="preTag journal"><span class="listType"></span><span>期刊</span></li></ul></div>
-<div class="grid_data"><h3 class="ustyle_heading_H3">
-<a href="javascript:;" onclick="_文章書目_點擊篇名('{click}', 'X', 'q', 'false', '', 'P001');">篇<span>名</span>{n}</a></h3></div>
-<div class="grid_data"><span class="author"><span><a onclick="x('a','b');">甲(A)</a></span><span><a>乙</a></span></span></div>
+<div class="grid_data"><div class="ustyle_heading_H3">
+<button type="button" role="link" class="recordTitleLink" onclick="_文章書目_點擊篇名('{click}', 'X', 'q', 'false', '', 'P001');">篇<span>名</span>{n}</button></div></div>
+<div class="grid_data"><span class="author"><span><button class="recordAuthorLink" onclick="x('a','b');">甲(A)</button></span><span>；</span><span><button class="recordAuthorLink">乙</button></span></span></div>
 <div class="grid_data"><span class="source"><a><span class="sourceTitleName">《某期刊》</span>
 <span class="sourcePub">1卷3期</span><span class="sourcedate">(2024 / 09)</span><span class="sourcePageRange">Pp. 19-57</span></a></span></div>
 </div>"""

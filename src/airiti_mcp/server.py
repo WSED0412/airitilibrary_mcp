@@ -124,8 +124,8 @@ async def _detail(doc_id: str, with_references: bool = False, with_cited_by: boo
     except AiritiParseError as e:
         if re.match(r"U\d", doc_id):
             raise AiritiParseError(
-                f"{e} 另外，U 開頭是學位論文；華藝的學位論文詳目頁多數讀得到，所以這比較像是 DocID 不完整"
-                "（請把 airiti_search 給的 DocID 原樣傳入）或該筆暫時讀不到。"
+                f"{e} 另外，U 開頭是學位論文：2026-12 改版後，airitilibrary.com 的搜尋結果與詳目頁不再提供學位論文，"
+                "這裡讀不到。書目仍可試 airiti_export_citation；摘要請改查臺灣博碩士論文知識加值系統或華藝電子學位論文系統。"
             ) from e
         raise
 
@@ -268,7 +268,7 @@ async def airiti_search_all(
     Args:
         query: 搜尋關鍵字，空白分隔（每個詞都要符合），例如「鷹架 數學解題」。續跑時不用填。
         max_total: 最多取得幾筆，1–2000，預設 1000；總筆數超過時結果會被截斷，紀錄檔會註明。
-        export_format: 選填，bibtex／ris／endnote 其中之一；填了會把結果（含學位論文）每 20 篇一批
+        export_format: 選填，bibtex／ris／endnote 其中之一；填了會把結果每 20 篇一批
             向華藝匯出，合併成同資料夾裡的一個檔（export.bib／export.ris／export.enw）。預設空白＝不匯出。
         resume: 續跑用。若上次回傳【已暫停】，把它給的資料夾名稱填在這裡再呼叫一次，其他參數不用重填。
         time_budget_s: 單次呼叫最多工作幾秒（10–900，預設 90）。時間到會乾淨暫停並存下進度，避免被客戶端逾時中斷；

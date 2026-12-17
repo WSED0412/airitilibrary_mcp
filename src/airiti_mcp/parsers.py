@@ -20,6 +20,8 @@ from .errors import AiritiParseError, AiritiShellPageError
 
 _ONCLICK_DOCID = re.compile(r"\(\s*'([^']+)'")
 _COUNT = re.compile(r"([\d,]+)\s*個查詢結果")
+# Result-list markup as of 2026-12: title and authors are <button role="link">, no longer <a> inside an <h3>.
+_TITLE_LINK = ".ustyle_heading_H3 button.recordTitleLink"
 
 
 def _text(node: LexborNode | None) -> str:
@@ -70,7 +72,7 @@ def parse_search(html: str) -> SearchPage:
         raise AiritiParseError(f"無法從「{_text(report)}」解析總筆數。")
     total = int(m.group(1).replace(",", ""))
 
-    anchors = [a for a in tree.css("h3.ustyle_heading_H3 a[onclick]") if "onclick" in a.attributes]
+    anchors = tree.css(_TITLE_LINK)
     items: list[SearchItem] = []
     for a in anchors:
         oc = a.attributes.get("onclick") or ""
@@ -82,7 +84,7 @@ def parse_search(html: str) -> SearchPage:
         # The item container is the nearest ancestor that holds this item's own checkbox
         # (works for 1 result as well as 10; never climbs up to the whole page).
         container = next((n for n in _ancestors(a) if n.css_first("input.Result_選擇") is not None), None)
-        if container is None or len(container.css("h3.ustyle_heading_H3 a[onclick]")) != 1:
+        if container is None or len(container.css(_TITLE_LINK)) != 1:
             raise AiritiParseError(f"找不到結果項目容器（DocID {onclick_id}）。結果列表結構可能已改版。")
 
         # The checkbox key holds the raw DocID; the onclick copy is percent-encoded by the site
@@ -90,7 +92,7 @@ def parse_search(html: str) -> SearchPage:
         box = container.css_first("input.Result_選擇")
         doc_id = (box.attributes.get("key") if box else None) or unquote(onclick_id)
 
-        authors = [_text(x) for x in container.css("span.author a")]
+        authors = [_text(x) for x in container.css("span.author button.recordAuthorLink")]
         src = container.css_first("span.source")
         parts = [
             _text(src.css_first(sel)) if src else ""

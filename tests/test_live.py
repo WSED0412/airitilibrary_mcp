@@ -61,10 +61,10 @@ async def test_search_shows_open_access():
     assert "[OpenAccess]" in await server.airiti_search("鷹架 數學解題", 1, 10)
 
 
-async def test_thesis_detail_page_is_readable_and_exportable():
-    # theses (DocID U...) used to be unreadable on airitilibrary.com; today they are served and export as TY - THES
-    out = await server.airiti_abstract("U0021-1610201315285936")
-    assert "學位論文" in out and "線上合作鷹架策略" in out
+async def test_thesis_has_no_detail_page_but_still_exports():
+    # since the 2026-12 redesign airitilibrary.com no longer serves theses (DocID U...); CiteExport still does
+    with pytest.raises(Exception, match="不再提供學位論文"):
+        await server.airiti_abstract("U0021-1610201315285936")
     ris = await server.airiti_export_citation(["U0021-1610201315285936"], "ris")
     assert "TY  - THES" in ris and "UR  -" in ris
 
